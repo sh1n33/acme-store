@@ -18,17 +18,20 @@ const extendedProducts = [...products, ...products, ...products];
 
 export default function FeaturedProducts() {
   const [scrollPosition, setScrollPosition] = useState(0);
+  const [running, setRunning] = useState(true);
+  const CARD_WIDTH = 300;
 
   useEffect(() => {
+    if (!running) return;
     const scrollInterval = setInterval(() => {
       setScrollPosition((prev) => {
         const newPosition = prev - 1;
-        if (Math.abs(newPosition) >= (products.length * 320)) return 0;
+        if (Math.abs(newPosition) >= (products.length * CARD_WIDTH)) return 0;
         return newPosition;
       });
     }, 20);
     return () => clearInterval(scrollInterval);
-  }, []);
+  }, [running]);
 
   return (
     <section className="py-20 bg-white overflow-hidden">
@@ -41,9 +44,22 @@ export default function FeaturedProducts() {
           <Link href="/collections" className="text-sm font-medium text-gray-900 hover:text-gray-700 transition-colors">View All <span aria-hidden="true">→</span></Link>
         </div>
         <div className="relative">
-          <motion.div className="flex gap-8" style={{x: scrollPosition, width: 'max-content'}}>
+          <div className="sm:hidden -mx-4 px-4 overflow-x-auto touch-pan-x scrollbar-hide flex gap-4">
+            {products.map((product) => (
+              <Link key={product.id} href={`/products/${product.id}`} className="snap-start w-[220px] flex-shrink-0">
+                <div className="aspect-[4/5] relative overflow-hidden bg-gray-100 rounded-lg mb-3">
+                  <Image src={product.image} alt={product.name} fill className="object-cover object-center"/>
+                </div>
+                <p className="text-sm text-gray-500 mb-1">{product.category}</p>
+                <h3 className="text-base font-medium text-gray-900 mb-1">{product.name}</h3>
+                <p className="text-lg font-semibold text-gray-900">${product.price.toFixed(2)}</p>
+              </Link>
+            ))}
+          </div>
+
+          <motion.div className="hidden sm:flex gap-8" style={{x: scrollPosition, width: 'max-content'}} onMouseEnter={() => setRunning(false)} onMouseLeave={() => setRunning(true)}>
             {extendedProducts.map((product, index) => (
-              <div key={`${product.id}-${index}`} className="w-[300px] flex-shrink-0 group">
+              <div key={`${product.id}-${index}`} className="w-[220px] sm:w-[260px] md:w-[300px] flex-shrink-0 group">
                 <Link href={`/products/${product.id}`}>
                   <div className="aspect-[4/5] relative overflow-hidden bg-gray-100 rounded-lg mb-4">
                     <Image src={product.image} alt={product.name} fill className="object-cover object-center group-hover:scale-105 transition-transform duration-300"/>
